@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revealya | Coming soon</title>
+<meta name="description" content="Revealya. Coming soon.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23355d88'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='16' font-weight='700' fill='white' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky-top: #2e5884;
+    --sky-mid: #4a6283;
+    --sky-bottom: #6e6376;
+    --text: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow: hidden;
+    color: var(--text);
+    font-family: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    font-stretch: 125%;
+    -webkit-font-smoothing: antialiased;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 50%, var(--sky-bottom) 100%);
+    position: relative;
+  }
+  /* soft atmospheric haze in the gap */
+  body::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(60% 55% at 50% 60%, rgba(255,255,255,.10), transparent 70%);
+  }
+  /* film grain */
+  body::after {
+    content: ""; position: absolute; inset: -50%; pointer-events: none; z-index: 5;
+    opacity: .10; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .cliff {
+    position: absolute; top: 0; height: 100%;
+    aspect-ratio: 640 / 1000;
+    z-index: 2; pointer-events: none;
+    overflow: visible;
+  }
+  /* keep the jagged inner edge near ~27% / ~73% of the width on any screen */
+  .cliff.left  { left:  min(0px, calc(23vw - 31vh)); }
+  .cliff.right { right: min(0px, calc(23vw - 31vh)); }
+
+  .stage {
+    position: relative; z-index: 3;
+    min-height: 100vh; min-height: 100svh;
+    display: grid; grid-template-rows: auto 1fr auto;
+    padding: 28px 16px;
+    text-align: center;
+  }
+  .brand {
+    font-size: 14px; font-weight: 500; letter-spacing: .32em; text-transform: lowercase;
+    opacity: .9;
+  }
+  h1 {
+    align-self: center;
+    font-weight: 400;
+    font-size: clamp(54px, 11.5vw, 190px);
+    line-height: .92;
+    letter-spacing: -.01em;
+    text-shadow: 0 2px 30px rgba(20,30,50,.25);
+  }
+  h1 span { display: block; }
+  .foot {
+    font-size: 13px; font-weight: 400; letter-spacing: .12em; opacity: .8;
+  }
+  .foot a { color: inherit; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.35); padding-bottom: 2px; }
+  .foot a:hover { border-color: #fff; }
+
+  @media (max-width: 600px) {
+    .cliff.left  { left:  calc(14vw - 31vh); }
+    .cliff.right { right: calc(14vw - 31vh); }
+    .brand { font-size: 12px; }
+    .foot { font-size: 11px; letter-spacing: .08em; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Left cliff: procedural rock, lit from the right (inner face) -->
+  <svg class="cliff left" viewBox="0 0 640 1000" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <filter id="rockL" x="-20%" y="-10%" width="140%" height="120%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.006 0.009" numOctaves="5" seed="4" result="warp"/>
+        <feDisplacementMap in="SourceGraphic" in2="warp" scale="140" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="9" seed="11" result="tex"/>
+        <feDiffuseLighting in="tex" surfaceScale="16" diffuseConstant="1.15" lighting-color="#c7a782" result="lit">
+          <feDistantLight azimuth="10" elevation="32"/>
+        </feDiffuseLighting>
+        <feComposite in="lit" in2="shape" operator="in" result="rock"/>
+        <feColorMatrix in="rock" type="matrix" values=".46 0 0 0 0  0 .42 0 0 0  0 0 .40 0 0  0 0 0 1 0"/>
+      </filter>
+      <linearGradient id="shadeL" x1="0" x2="1">
+        <stop offset="0" stop-color="#000" stop-opacity=".75"/>
+        <stop offset=".7" stop-color="#000" stop-opacity=".15"/>
+        <stop offset="1" stop-color="#000" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <g filter="url(#rockL)">
+      <path d="M-80 -60 L470 -60 L440 40 L400 90 L405 140 L350 210 L360 260 L310 330 L320 380 L280 450 L300 500 L270 560 L310 610 L300 660 L350 720 L340 770 L400 830 L420 890 L470 940 L520 1060 L-80 1060 Z" fill="#fff"/>
+    </g>
+    <rect width="640" height="1000" fill="url(#shadeL)" style="mix-blend-mode:multiply" mask="url(#mL)"/>
+    <mask id="mL"><g filter="url(#rockL)"><path d="M-80 -60 L470 -60 L440 40 L400 90 L405 140 L350 210 L360 260 L310 330 L320 380 L280 450 L300 500 L270 560 L310 610 L300 660 L350 720 L340 770 L400 830 L420 890 L470 940 L520 1060 L-80 1060 Z" fill="#fff"/></g></mask>
+  </svg>
+
+  <!-- Right cliff: warmer, catching the light -->
+  <svg class="cliff right" viewBox="0 0 640 1000" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <filter id="rockR" x="-20%" y="-10%" width="140%" height="120%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.007 0.01" numOctaves="5" seed="9" result="warp"/>
+        <feDisplacementMap in="SourceGraphic" in2="warp" scale="140" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="9" seed="23" result="tex"/>
+        <feDiffuseLighting in="tex" surfaceScale="17" diffuseConstant="1.25" lighting-color="#ecd0a6" result="lit">
+          <feDistantLight azimuth="185" elevation="34"/>
+        </feDiffuseLighting>
+        <feComposite in="lit" in2="shape" operator="in"/>
+      </filter>
+      <linearGradient id="shadeR" x1="1" x2="0">
+        <stop offset="0" stop-color="#000" stop-opacity=".6"/>
+        <stop offset=".75" stop-color="#000" stop-opacity=".05"/>
+        <stop offset="1" stop-color="#000" stop-opacity="0"/>
+      </linearGradient>
+      <mask id="mR"><g filter="url(#rockR)"><path d="M720 -60 L180 -60 L220 50 L250 90 L240 150 L300 210 L290 270 L340 340 L330 400 L360 460 L340 520 L360 570 L310 640 L320 690 L270 750 L280 800 L220 860 L200 920 L150 980 L120 1060 L720 1060 Z" fill="#fff"/></g></mask>
+    </defs>
+    <g filter="url(#rockR)">
+      <path d="M720 -60 L180 -60 L220 50 L250 90 L240 150 L300 210 L290 270 L340 340 L330 400 L360 460 L340 520 L360 570 L310 640 L320 690 L270 750 L280 800 L220 860 L200 920 L150 980 L120 1060 L720 1060 Z" fill="#fff"/>
+    </g>
+    <rect width="640" height="1000" fill="url(#shadeR)" style="mix-blend-mode:multiply" mask="url(#mR)"/>
+  </svg>
+
+  <div class="stage">
+    <div class="brand">revealya</div>
+    <h1><span>COMING</span><span>SOON</span></h1>
+    <div class="foot"><a href="mailto:hello@revealya.com">hello@revealya.com</a></div>
+  </div>
+
+</body>
+</html>
